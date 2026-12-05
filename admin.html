@@ -58,6 +58,8 @@
       <div class="card">
         <div class="card-head"><h3>Productos por categoría</h3></div>
         <div id="resumen-categorias"></div>
+        <h4 class="subt">Por sexo / público</h4>
+        <div id="resumen-audiencia"></div>
         <div class="quick">
           <h4>Acciones rápidas</h4>
           <button class="btn btn-primary" id="btn-nuevo-panel">＋ Nuevo producto</button>
@@ -86,6 +88,11 @@
       <button class="btn btn-danger-ghost" id="btn-restaurar">↩️ Restaurar catálogo original</button>
     </div>
 
+    <div class="aud-filters">
+      <span class="aud-label">👩 Sexo / Público:</span>
+      <div id="admin-aud-filters" class="aud-chips"></div>
+    </div>
+
     <form class="card editor" id="producto-form">
       <div class="card-head"><h3 id="form-title">＋ Nuevo producto</h3><span class="form-hint">Completá los datos y tocá Guardar</span></div>
       <input type="hidden" id="f-id">
@@ -96,11 +103,11 @@
         <label>Categoría *
           <select id="f-categoria"></select>
         </label>
-        <label>Público *
+        <label>Sexo / Público *
           <select id="f-audiencia">
-            <option>Mujeres</option>
-            <option>Hombres</option>
-            <option>Unisex</option>
+            <option value="Mujeres">👩 Mujeres</option>
+            <option value="Hombres">👨 Hombres</option>
+            <option value="Unisex">🌈 Unisex</option>
           </select>
         </label>
         <label>Línea Natura

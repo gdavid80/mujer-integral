@@ -7,6 +7,26 @@
 const $ = s => document.querySelector(s);
 const copiar = o => JSON.parse(JSON.stringify(o));
 let productos = [];
+let adminAudiencia = "Todos";
+const audDe = p => ["Mujeres", "Hombres", "Unisex"].includes(p.audiencia) ? p.audiencia : "Mujeres";
+function audBadge(p){
+  const a = audDe(p);
+  const icon = a === "Mujeres" ? "👩" : a === "Hombres" ? "👨" : "🌈";
+  return `<span class="aud-badge aud-${a}">${icon} ${a}</span>`;
+}
+function renderAdminAudFilters(){
+  const cont = $("#admin-aud-filters"); if (!cont) return;
+  const opts = [
+    ["Todos", "🧑 Todos", productos.length],
+    ["Mujeres", "👩 Mujeres", productos.filter(p => audDe(p) === "Mujeres").length],
+    ["Hombres", "👨 Hombres", productos.filter(p => audDe(p) === "Hombres").length],
+    ["Unisex", "🌈 Unisex", productos.filter(p => audDe(p) === "Unisex").length],
+  ];
+  cont.innerHTML = opts.map(([v, label, n]) =>
+    `<button type="button" class="aud-chip${adminAudiencia === v ? " active" : ""}" onclick="setAdminAudiencia('${v}')">${label} (${n})</button>`).join("");
+}
+function setAdminAudiencia(a){ adminAudiencia = a; renderProductosAdmin(); }
+window.setAdminAudiencia = setAdminAudiencia;
 let pedidosCache = [];
 let config = copiar(CONFIG);
 let editandoId = null;
@@ -101,6 +121,13 @@ function renderPanel(){
     return `<div class="cat-row"><span class="cat-name">${c.nombre}</span><span class="cat-bar"><i style="width:${n/maxCat*100}%"></i></span><span class="cat-n">${n} prod.</span></div>`;
   }).join("");
 
+  const auds = [["Mujeres", "👩 Mujeres"], ["Hombres", "👨 Hombres"], ["Unisex", "🌈 Unisex"]];
+  const maxAud = Math.max(1, ...auds.map(([a]) => productos.filter(p => audDe(p) === a).length));
+  $("#resumen-audiencia").innerHTML = auds.map(([a, label]) => {
+    const n = productos.filter(p => audDe(p) === a).length;
+    return `<div class="cat-row"><span class="cat-name">${label}</span><span class="cat-bar"><i style="width:${n/maxAud*100}%"></i></span><span class="cat-n">${n} prod.</span></div>`;
+  }).join("");
+
   $("#ultimos-pedidos").innerHTML = pedidosCache.length
     ? pedidosCache.slice(0,5).map(p => `<div class="mini-pedido"><div><strong>${esc(p.nombre || "Sin nombre")}</strong><small>${fecha(p.fecha)} · ${esc(p.ciudad || "")} · ${esc(p.estado || "")}</small></div><strong>${moneyA(p.total)}</strong></div>`).join("")
     : `<p class="empty-note">Todavía no hay pedidos. Cuando una clienta confirme una compra en la tienda, aparece acá. 🌸</p>`;
@@ -108,16 +135,18 @@ function renderPanel(){
 
 /* ---------- Productos: lista ---------- */
 function renderProductosAdmin(){
+  renderAdminAudFilters();
   const q = $("#admin-search").value.toLowerCase().trim();
   const cat = $("#admin-cat-filter").value;
   const lista = productos.filter(p =>
     (cat === "Todos" || p.categoria === cat) &&
+    (adminAudiencia === "Todos" || audDe(p) === adminAudiencia) &&
     (!q || (p.nombre + " " + (p.linea || "") + " " + p.categoria + " " + (p.audiencia || "")).toLowerCase().includes(q)));
   $("#admin-count").textContent = `(${lista.length})`;
   $("#admin-productos").innerHTML = lista.length ? lista.map(p => `
     <div class="admin-item">
       <img src="${esc(p.img || "")}" alt="" onerror="this.style.visibility='hidden'">
-      <div class="ai-info"><strong>${esc(p.nombre)}</strong><small>${esc(p.linea || "")} · ${esc(p.categoria)} · ${esc(p.audiencia || "Mujeres")}${p.badge ? " · 🏷 " + esc(p.badge) : ""}</small></div>
+      <div class="ai-info"><strong>${esc(p.nombre)}${audBadge(p)}</strong><small>${esc(p.linea || "")} · ${esc(p.categoria)}${p.badge ? " · 🏷 " + esc(p.badge) : ""}</small></div>
       <label class="ai-price">$ <input type="number" min="0" step="any" value="${p.precio}" onchange="cambiarPrecio(${p.id}, this.value)" aria-label="Precio de ${esc(p.nombre)}"></label>
       <div class="ai-actions">
         <button class="mini-btn" onclick="editarProducto(${p.id})">✏️ Editar</button>
