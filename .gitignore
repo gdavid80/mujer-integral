@@ -1,0 +1,6 @@
+# La base de datos real NUNCA se sube a internet/GitHub
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+node_modules/

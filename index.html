@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mujer Integral — Tienda Natura | Cuidado, belleza y bienestar</title>
+<meta name="description" content="Mujer Integral: tu tienda de productos Natura. Rostro, cuerpo, cabello, perfumes y maquillaje con asesoría personalizada y pedidos por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=4">
+<link rel="icon" href="logo.jpeg">
+</head>
+<body>
+
+<div class="promo">✨ Envío gratis en compras desde <span data-free-shipping></span> &nbsp;·&nbsp; Asesoría de belleza gratis por WhatsApp</div>
+
+<header class="header" id="inicio">
+  <a class="logo" href="#inicio" aria-label="Mujer Integral, inicio">
+    <img class="logo-img" alt="Logo de Mujer Integral">
+    <span class="logo-mark">MI</span>
+    <span class="logo-text"><strong>Mujer Integral</strong><small>Bienestar · Belleza · Natura</small></span>
+  </a>
+  <nav class="nav" aria-label="Principal">
+    <a href="#tienda">Tienda</a>
+    <a href="#categorias">Categorías</a>
+    <a href="#nosotros">Nosotros</a>
+    <a href="#opiniones">Opiniones</a>
+    <a href="#faq">Preguntas frecuentes</a>
+  </nav>
+  <div class="header-actions">
+    <button class="icon-btn" id="btn-favoritos" title="Ver favoritos" aria-label="Ver favoritos">♡ <span class="badge" id="fav-count" hidden>0</span></button>
+    <button class="cart-btn" id="btn-carrito">🛍 Mi carrito <span class="badge" id="cart-count" hidden>0</span></button>
+  </div>
+  <button class="menu-btn" id="btn-menu" aria-label="Abrir menú">☰</button>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">🌿 Productos Natura originales</p>
+      <h1>Belleza que<br>cuidar <em>todo</em> tu ser</h1>
+      <p class="hero-sub">Rostro, cuerpo, cabello y fragancias inspiradas en la naturaleza. Elige tus favoritos, arma tu carrito y confirma tu pedido por WhatsApp en menos de un minuto.</p>
+      <div class="hero-cta">
+        <a href="#tienda" class="btn btn-primary">Ver productos →</a>
+        <a href="#categorias" class="btn btn-ghost">Explorar categorías</a>
+      </div>
+      <ul class="hero-trust">
+        <li>✓ Productos 100% originales</li>
+        <li>✓ Asesoría personalizada gratis</li>
+        <li>✓ Pago contra entrega*</li>
+      </ul>
+    </div>
+    <div class="hero-visual">
+      <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1100&q=80" alt="Mujer con rutina de cuidado facial natural">
+      <div class="hero-card">
+        <span class="hero-card-tag">Más vendido</span>
+        <strong>Kit Chronos Antiseñales</strong>
+        <small>Rutina completa para rostro</small>
+        <span class="hero-card-price" data-hero-price></span>
+      </div>
+      <div class="hero-flower" aria-hidden="true">🌸</div>
+    </div>
+  </section>
+
+  <!-- BENEFICIOS -->
+  <section class="benefits">
+    <div>🚚 <strong>Envío a todo el país</strong><small>Con seguimiento de tu pedido</small></div>
+    <div>🔒 <strong>Compra segura</strong><small>Confirmación personal por WhatsApp</small></div>
+    <div>💬 <strong>Asesora Mujer Integral</strong><small>Te ayudamos a elegir tu rutina</small></div>
+    <div>🎁 <strong>Regalos especiales</strong><small>Listos para entregar y sorprender</small></div>
+  </section>
+
+  <!-- CATEGORÍAS -->
+  <section class="section" id="categorias">
+    <div class="section-head">
+      <div><p class="eyebrow">Encuentra tu ritual</p><h2>Compra por categoría</h2></div>
+      <p class="section-note">Líneas Chronos, Tododia, Ekos, Lumina, Una, Humor y Essence.</p>
+    </div>
+    <div class="category-grid" id="category-grid"></div>
+  </section>
+
+  <!-- TIENDA -->
+  <section class="section shop" id="tienda">
+    <div class="section-head">
+      <div><p class="eyebrow">Tienda Mujer Integral</p><h2>Nuestros productos</h2></div>
+      <p class="section-note" id="results-note"></p>
+    </div>
+
+    <div class="toolbar">
+      <label class="search">🔍 <input id="search" type="search" placeholder="Buscar: crema, perfume, Chronos…"></label>
+      <div class="chips" id="category-chips" role="tablist" aria-label="Filtrar por categoría"></div>
+      <label class="sort">Ordenar
+        <select id="sort">
+          <option value="featured">Destacados</option>
+          <option value="price-asc">Precio: menor a mayor</option>
+          <option value="price-desc">Precio: mayor a menor</option>
+          <option value="name">Nombre A–Z</option>
+          <option value="rating">Mejor valorados</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="product-grid" id="product-grid"></div>
+    <p class="empty" id="empty-state" hidden>😔 No encontramos productos con ese criterio. Prueba con otra búsqueda o categoría.</p>
+  </section>
+
+  <!-- RITUAL -->
+  <section class="section ritual">
+    <div class="ritual-img"><img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1000&q=80" alt="Momento de bienestar y spa en casa"></div>
+    <div class="ritual-copy">
+      <p class="eyebrow">Bienestar integral</p>
+      <h2>Tu ritual de 4 pasos,<br>todos los días</h2>
+      <ol>
+        <li><strong>Limpia</strong> — El primer gesto de cuidado para tu piel.</li>
+        <li><strong>Hidrata</strong> — Protección y nutrición con activos amazónicos.</li>
+        <li><strong>Cuida</strong> — Sérum y tratamientos según tu necesidad.</li>
+        <li><strong>Perfuma</strong> — El toque final que deja tu esencia.</li>
+      </ol>
+      <a class="btn btn-primary" href="#tienda" onclick="window.scrollToShop && scrollToShop('Rostro')">Armar mi rutina de rostro →</a>
+    </div>
+  </section>
+
+  <!-- NOSOTROS -->
+  <section class="section" id="nosotros">
+    <div class="about">
+      <p class="eyebrow">Nuestra historia</p>
+      <h2>Mujer Integral nació para acompañarte, no solo para venderte productos.</h2>
+      <p>Creemos en una belleza completa: piel sana, cabello fuerte, fragancias que te representan y momentos para ti. Por eso cada pedido incluye asesoría honesta — te recomendamos según tu tipo de piel, tu presupuesto y lo que realmente necesitas.</p>
+      <div class="about-stats">
+        <div><strong>+500</strong><small>clientas felices</small></div>
+        <div><strong>4.9★</strong><small>valoración promedio</small></div>
+        <div><strong>24 h</strong><small>despacho de pedidos</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPINIONES -->
+  <section class="section opinions" id="opiniones">
+    <div class="section-head">
+      <div><p class="eyebrow">Lo que dicen</p><h2>Clientas Mujer Integral</h2></div>
+    </div>
+    <div class="opinion-grid">
+      <article><div class="stars">★★★★★</div><p>“La asesora me armó la rutina Chronos perfecta para mi piel. En 3 semanas noté la diferencia.”</p><strong>María G.</strong><small>Compró Kit Chronos</small></article>
+      <article><div class="stars">★★★★★</div><p>“Pedí por WhatsApp un domingo y el martes ya tenía mi pedido. La crema Tododia huele delicioso.”</p><strong>Lucía R.</strong><small>Compró Tododia</small></article>
+      <article><div class="stars">★★★★★</div><p>“El perfume Humor es mi favorito desde hace años. Aquí lo encuentro original y con mejor precio.”</p><strong>Carmen V.</strong><small>Compró Humor</small></article>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq" id="faq">
+    <div class="section-head"><div><p class="eyebrow">Ayuda</p><h2>Preguntas frecuentes</h2></div></div>
+    <details><summary>¿Los productos son originales de Natura?</summary><p>Sí. Todos los productos de Mujer Integral son originales Natura, sellados y con fecha de vencimiento vigente. Somos una tienda independiente dedicada a su venta y asesoría.</p></details>
+    <details><summary>¿Cómo hago un pedido?</summary><p>Agrega tus productos al carrito, completa tus datos y confirma por WhatsApp. Una asesora te confirmará stock, total y forma de entrega/pago.</p></details>
+    <details><summary>¿Qué métodos de pago aceptan?</summary><p>Transferencia bancaria, Mercado Pago, efectivo y tarjeta. Al confirmar tu pedido por WhatsApp te pasamos los datos para pagar.</p></details>
+    <details><summary>¿Cuánto cuesta el envío?</summary><p>El costo depende de tu ciudad. Compras desde el monto indicado en la parte superior tienen envío gratis. Te lo confirmamos antes de cerrar la compra.</p></details>
+    <details><summary>¿Puedo pedir una recomendación para mi piel?</summary><p>Claro. Escríbenos por WhatsApp contando tu tipo de piel y tu objetivo (hidratar, antimanchas, firmeza…). La asesoría es gratuita y sin compromiso.</p></details>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="newsletter">
+    <h2>Recibe ofertas y lanzamientos 🌱</h2>
+    <p>Únete a la comunidad Mujer Integral. Sin spam, solo descuentos y consejos de belleza.</p>
+    <form id="newsletter-form">
+      <input type="email" required placeholder="Tu correo electrónico" aria-label="Tu correo electrónico">
+      <button class="btn btn-primary" type="submit">Quiero unirme</button>
+    </form>
+    <p class="form-msg" id="newsletter-msg" role="status"></p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="logo"><img class="logo-img" alt="Logo de Mujer Integral"><span class="logo-mark">MI</span><span class="logo-text"><strong>Mujer Integral</strong><small>Bienestar · Belleza · Natura</small></span></div>
+      <p>Tu tienda amiga de productos Natura: cuidado integral con asesoría personalizada.</p>
+    </div>
+    <div><h4>Tienda</h4><a href="#tienda">Todos los productos</a><a href="#categorias">Categorías</a><a href="#faq">Preguntas frecuentes</a></div>
+    <div><h4>Ayuda</h4><a href="#faq">Envíos y pagos</a><a href="#opiniones">Opiniones</a><a href="#nosotros">Nosotros</a><a href="admin.html" target="_blank" rel="noopener">⚙️ Administrar tienda</a></div>
+    <div><h4>Contacto</h4><p>📲 WhatsApp: <a class="wa-link" target="_blank" rel="noopener" href="#">+54 9 381 212-0282</a></p><p>✉️ hola@mujerintegral.com.ar</p><p>🕘 Lun a Sáb · 9:00–19:00</p></div>
+  </div>
+  <p class="footer-fine">© <span id="year"></span> Mujer Integral. Tienda independiente de venta de productos Natura — Natura, Chronos, Tododia, Ekos, Lumina, Una y Humor son marcas de Natura Cosméticos. *Pago contra entrega sujeto a disponibilidad por ciudad.</p>
+</footer>
+
+<!-- CARRITO -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cart-drawer" aria-label="Carrito de compras">
+  <div class="drawer-head"><h3>🛍 Mi carrito <span id="drawer-count"></span></h3><button id="btn-close-cart" aria-label="Cerrar carrito">✕</button></div>
+  <div id="cart-items" class="cart-items"></div>
+  <div class="cart-empty" id="cart-empty"><p>Tu carrito está vacío 🌸</p><p>Explora la tienda y agrega tus favoritos.</p></div>
+  <form class="checkout" id="checkout-form">
+    <h4>Datos para tu pedido</h4>
+    <input name="nombre" required placeholder="Nombre y apellido *">
+    <input name="telefono" required placeholder="Teléfono / WhatsApp *">
+    <input name="direccion" required placeholder="Dirección de entrega *">
+    <div class="row2">
+      <input name="ciudad" required placeholder="Ciudad *">
+      <select name="pago"><option>Transferencia bancaria</option><option>Mercado Pago</option><option>Efectivo</option><option>Tarjeta de crédito/débito</option></select>
+    </div>
+    <textarea name="nota" rows="2" placeholder="Nota (opcional): ej. piel mixta, quiero asesoría…"></textarea>
+    <div class="totals">
+      <div><span>Subtotal</span><strong id="subtotal">$0</strong></div>
+      <div><span>Envío</span><strong id="shipping-label">A confirmar</strong></div>
+      <div class="total-row"><span>Total</span><strong id="total">$0</strong></div>
+      <div class="free-ship" id="free-ship-msg"></div>
+    </div>
+    <button class="btn btn-whatsapp" type="submit">💬 Confirmar pedido por WhatsApp</button>
+    <small class="fine">Te redirigiremos a WhatsApp con tu pedido listo. Sin pago anticipado hasta confirmación.</small>
+  </form>
+</aside>
+
+<!-- DETALLE DE PRODUCTO -->
+<div class="modal" id="product-modal" role="dialog" aria-modal="true" aria-label="Detalle del producto" hidden>
+  <div class="modal-card">
+    <button class="modal-close" id="btn-close-modal" aria-label="Cerrar detalle">✕</button>
+    <div class="modal-img"><img id="modal-img" alt=""></div>
+    <div class="modal-info">
+      <p class="eyebrow" id="modal-category"></p>
+      <h3 id="modal-name"></h3>
+      <div class="stars" id="modal-stars"></div>
+      <p class="modal-price"><strong id="modal-price"></strong> <s id="modal-old-price"></s> <span class="off" id="modal-off"></span></p>
+      <p id="modal-desc"></p>
+      <ul class="modal-benefits" id="modal-benefits"></ul>
+      <div class="modal-actions">
+        <div class="qty"><button type="button" id="modal-minus">−</button><span id="modal-qty">1</span><button type="button" id="modal-plus">+</button></div>
+        <button class="btn btn-primary" id="modal-add">Agregar al carrito</button>
+      </div>
+      <button class="btn btn-ghost btn-block" id="modal-fav">♡ Guardar en favoritos</button>
+    </div>
+  </div>
+</div>
+
+<a class="wa-float wa-link" target="_blank" rel="noopener" href="#" aria-label="Escríbenos por WhatsApp">💬</a>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="datos.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

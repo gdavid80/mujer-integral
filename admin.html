@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Mujer Integral — Administrar tienda</title>
+<meta name="description" content="Panel de administración de Mujer Integral: productos, precios, fotos, pedidos y ajustes de la tienda.">
+<link rel="icon" href="logo.jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+
+<div class="lock" id="lock">
+  <form class="lock-card" id="lock-form">
+    <div class="lock-logo">MI</div>
+    <h2>Panel Mujer Integral</h2>
+    <p>Ingresá la clave del panel online</p>
+    <input type="password" id="lock-pin" placeholder="Clave" autocomplete="current-password">
+    <button class="btn btn-primary" type="submit">Entrar 🔓</button>
+    <p class="lock-msg" id="lock-msg"></p>
+  </form>
+</div>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">MI</span><div><strong>Panel Mujer Integral</strong><small>Administración de la tienda</small></div></div>
+  <div class="top-actions">
+    <span class="save-state" id="save-state">● Cambios guardados en este navegador</span>
+    <a class="btn btn-ghost" href="index.html" target="_blank" rel="noopener">Ver tienda ↗</a>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Secciones del panel">
+  <button class="tab active" data-tab="panel">📊 Panel</button>
+  <button class="tab" data-tab="productos">🛍️ Productos <span class="pill" id="pill-productos">0</span></button>
+  <button class="tab" data-tab="pedidos">📦 Pedidos <span class="pill" id="pill-pedidos" hidden>0</span></button>
+  <button class="tab" data-tab="ajustes">⚙️ Ajustes</button>
+</nav>
+
+<main class="wrap">
+
+  <!-- PANEL -->
+  <section class="tab-page" id="tab-panel">
+    <div class="stats">
+      <div class="stat"><span>🛍️</span><strong id="stat-productos">0</strong><small>Productos publicados</small></div>
+      <div class="stat"><span>📦</span><strong id="stat-pedidos">0</strong><small>Pedidos registrados</small></div>
+      <div class="stat"><span>💰</span><strong id="stat-ventas">$0</strong><small>Ventas registradas*</small></div>
+      <div class="stat"><span>👩</span><strong id="stat-clientas">0</strong><small>Clientas</small></div>
+    </div>
+    <p class="fine">*Suma de pedidos guardados en este navegador (no cancelados).</p>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head"><h3>Últimos pedidos</h3><button class="link-btn" onclick="irTab('pedidos')">Ver todos →</button></div>
+        <div id="ultimos-pedidos"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Productos por categoría</h3></div>
+        <div id="resumen-categorias"></div>
+        <div class="quick">
+          <h4>Acciones rápidas</h4>
+          <button class="btn btn-primary" id="btn-nuevo-panel">＋ Nuevo producto</button>
+          <a class="btn btn-ghost" href="index.html" target="_blank" rel="noopener">Abrir la tienda ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      💡 <strong>Cómo funciona:</strong> todo lo que cambies acá (precios, fotos, productos, ajustes) se guarda automáticamente
+      en <strong>este navegador</strong> y la tienda lo muestra al instante. Para compartir tu tienda online con clientas,
+      publicá la carpeta completa (gratis con Netlify) — cada clienta verá el catálogo publicado.
+    </div>
+  </section>
+
+  <!-- PRODUCTOS -->
+  <section class="tab-page" id="tab-productos" hidden>
+    <div class="toolbar">
+      <label class="search">🔍 <input id="admin-search" type="search" placeholder="Buscar producto…"></label>
+      <select id="admin-cat-filter" aria-label="Filtrar por categoría"></select>
+      <button class="btn btn-primary" id="btn-nuevo">＋ Nuevo producto</button>
+    </div>
+    <div class="toolbar secondary">
+      <button class="btn btn-ghost" id="btn-exportar">⬇️ Exportar catálogo (copia de seguridad)</button>
+      <label class="btn btn-ghost btn-file">⬆️ Importar catálogo<input type="file" id="importar-json" accept=".json,application/json" hidden></label>
+      <button class="btn btn-danger-ghost" id="btn-restaurar">↩️ Restaurar catálogo original</button>
+    </div>
+
+    <form class="card editor" id="producto-form">
+      <div class="card-head"><h3 id="form-title">＋ Nuevo producto</h3><span class="form-hint">Completá los datos y tocá Guardar</span></div>
+      <input type="hidden" id="f-id">
+      <div class="form-grid">
+        <label class="full">Nombre del producto *
+          <input id="f-nombre" required placeholder="Ej.: Crema Tododia Frutos Rojos 400 ml">
+        </label>
+        <label>Categoría *
+          <select id="f-categoria"></select>
+        </label>
+        <label>Línea Natura
+          <input id="f-linea" placeholder="Ej.: Tododia, Chronos, Ekos…">
+        </label>
+        <label>Precio actual ($) *
+          <input id="f-precio" required type="number" min="0" step="any" placeholder="12500">
+        </label>
+        <label>Precio antes ($) — para mostrar descuento
+          <input id="f-precioantes" type="number" min="0" step="any" placeholder="14900 (opcional)">
+        </label>
+        <label>Etiqueta (opcional)
+          <input id="f-badge" placeholder="Ej.: Más vendido, Nuevo, -20%…">
+        </label>
+        <label>Valoración (0 a 5)
+          <input id="f-rating" type="number" min="0" max="5" step="0.1" placeholder="4.9">
+        </label>
+        <label>Reseñas (cantidad)
+          <input id="f-reviews" type="number" min="0" step="1" placeholder="0">
+        </label>
+        <label class="full">Descripción
+          <textarea id="f-desc" rows="2" placeholder="Contá en una o dos frases qué es y para qué sirve…"></textarea>
+        </label>
+        <label class="full">Beneficios (uno por línea)
+          <textarea id="f-beneficios" rows="3" placeholder="Hidrata por 24 horas&#10;Piel suave y perfumada"></textarea>
+        </label>
+        <label class="full">Foto: pegá un link…
+          <input id="f-img-url" type="url" placeholder="https://…">
+        </label>
+        <label class="full">…o subí la foto desde tu celular/computadora
+          <input id="f-img-file" type="file" accept="image/*">
+        </label>
+      </div>
+      <div class="editor-foot">
+        <img id="f-preview" alt="Vista previa del producto">
+        <div class="editor-actions">
+          <button class="btn btn-primary" type="submit">💾 Guardar producto</button>
+          <button class="btn btn-ghost" type="button" id="btn-cancelar-edicion">Cancelar</button>
+          <button class="btn btn-danger" type="button" id="btn-eliminar-form" hidden>🗑 Eliminar</button>
+        </div>
+      </div>
+    </form>
+
+    <h3 class="list-title">Productos publicados <small id="admin-count"></small></h3>
+    <div class="admin-list" id="admin-productos"></div>
+  </section>
+
+  <!-- PEDIDOS -->
+  <section class="tab-page" id="tab-pedidos" hidden>
+    <div class="card-head wrap-head"><div><p class="eyebrow">CRM · Ventas</p><h2>Pedidos y clientas</h2></div>
+      <button class="btn btn-danger-ghost" id="btn-borrar-pedidos2">Vaciar pedidos</button></div>
+    <p class="section-note">Los pedidos se guardan solos cuando una clienta confirma su compra en la tienda. Acá podés cambiar el estado, escribirle por WhatsApp o eliminarlos.</p>
+    <div id="admin-pedidos"></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="tab-page" id="tab-ajustes" hidden>
+    <div class="grid2">
+      <form class="card" id="ajustes-form">
+        <h3>🏪 Datos de la tienda</h3>
+        <label>Nombre de la tienda<input id="a-nombre"></label>
+        <label>WhatsApp (código de país + área + número, solo números)<input id="a-whatsapp" placeholder="5493812120282"></label>
+        <div class="row2">
+          <label>Moneda<input id="a-moneda"></label>
+          <label>Costo de envío ($)<input id="a-envio-costo" type="number" min="0" step="any"></label>
+        </div>
+        <label>Envío gratis desde ($)<input id="a-envio-gratis" type="number" min="0" step="any"></label>
+        <button class="btn btn-primary" type="submit">💾 Guardar ajustes</button>
+      </form>
+
+      <div class="card">
+        <h3>🖼️ Logo de la tienda</h3>
+        <img id="logo-preview" class="logo-preview" alt="Logo actual">
+        <p class="fine" id="logo-origen">Sin logo subido desde el panel: se usa el archivo de la carpeta.</p>
+        <label class="btn btn-ghost btn-file">📸 Subir logo nuevo<input type="file" id="logo-file" accept="image/*" hidden></label>
+        <button class="btn btn-danger-ghost" id="logo-quitar">Quitar logo del panel</button>
+        <hr>
+        <h3>🔒 Clave del panel (opcional)</h3>
+        <p class="fine">Si ponés una clave, el panel la pedirá al abrir. Sin clave entra directo. Guardala bien: no se puede recuperar.</p>
+        <label>Clave actual<input type="password" id="pin-actual" placeholder="Tu clave actual" autocomplete="current-password"></label>
+        <label>Nueva clave<input type="password" id="pin-nuevo" placeholder="Dejar vacío = sin cambios" autocomplete="new-password"></label>
+        <div class="row-btns">
+          <button class="btn btn-primary" id="pin-guardar" type="button">Guardar clave</button>
+          <button class="btn btn-danger-ghost" id="pin-quitar" type="button">Quitar clave</button>
+        </div>
+        <p class="fine" id="pin-msg"></p>
+      </div>
+    </div>
+
+    <div class="card danger-zone">
+      <h3>⚠️ Zona de cuidado</h3>
+      <p>Estas acciones no se pueden deshacer. Antes, exportá una copia del catálogo desde la pestaña Productos.</p>
+      <div class="row-btns">
+        <button class="btn btn-danger-ghost" id="btn-restaurar2">↩️ Restaurar catálogo original</button>
+        <button class="btn btn-danger-ghost" id="btn-borrar-todo">🗑 Borrar todos los datos de este navegador</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="datos.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

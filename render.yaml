@@ -1,0 +1,13 @@
+# Blueprint de Render (gratis): crea el servicio solo desde tu repo de GitHub
+services:
+  - type: web
+    name: mujer-integral
+    runtime: node
+    plan: free
+    buildCommand: "npm install --omit=dev"
+    startCommand: "node server.js"
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ADMIN_PASSWORD
+        sync: false   # Render te la pide al crear: poné ahí tu clave secreta
