@@ -15,12 +15,27 @@ const prod = id => PRODUCTOS.find(p => p.id === id);
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); }
 
 /* ============ CATEGORÍAS ============ */
-$("#category-grid").innerHTML = CATEGORIAS.map(c => {
+function tarjetaCategoria(c){
   const n = PRODUCTOS.filter(p => p.categoria === c.nombre).length;
+  if (c.nombre === "Perfumes" && c.imgFemenino && c.imgMasculino) {
+    return `<button class="cat-card" onclick="scrollToShop('${c.nombre}')">
+      <span class="perf-duo">
+        <span class="perf-half" onclick="irPerfumes('Mujeres',event)"><img src="${c.imgFemenino}" alt="Perfumes femeninos" loading="lazy"><em>👩 Femenino</em></span>
+        <span class="perf-half" onclick="irPerfumes('Hombres',event)"><img src="${c.imgMasculino}" alt="Perfumes masculinos" loading="lazy"><em>👨 Masculino</em></span>
+      </span>
+      <span class="cat-info"><strong>${c.nombre}</strong><small>${c.detalle} · ${n} productos</small></span></button>`;
+  }
   return `<button class="cat-card" onclick="scrollToShop('${c.nombre}')">
     <img src="${c.img}" alt="${c.nombre}" loading="lazy">
     <span class="cat-info"><strong>${c.nombre}</strong><small>${c.detalle} · ${n} productos</small></span></button>`;
-}).join("");
+}
+function irPerfumes(aud, ev){
+  if (ev) ev.stopPropagation();
+  setAudiencia(aud); setCategoria("Perfumes");
+  document.getElementById("tienda").scrollIntoView({behavior:"smooth"});
+}
+window.irPerfumes = irPerfumes;
+$("#category-grid").innerHTML = CATEGORIAS.map(tarjetaCategoria).join("");
 
 const todasCats = ["Todos", ...CATEGORIAS.map(c => c.nombre)];
 $("#category-chips").innerHTML = todasCats.map(c =>
@@ -315,12 +330,7 @@ $("#newsletter-form").addEventListener("submit", e => {
       if (Array.isArray(prods) && prods.length) PRODUCTOS = prods;
       PRODUCTOS.forEach(p => { if (!p.audiencia) p.audiencia = "Mujeres"; });
       // Reconstruir las tarjetas de categorías con los conteos reales de la DB
-      $("#category-grid").innerHTML = CATEGORIAS.map(c => {
-        const n = PRODUCTOS.filter(p => p.categoria === c.nombre).length;
-        return `<button class="cat-card" onclick="scrollToShop('${c.nombre}')">
-          <img src="${c.img}" alt="${c.nombre}" loading="lazy">
-          <span class="cat-info"><strong>${c.nombre}</strong><small>${c.detalle} · ${n} productos</small></span></button>`;
-      }).join("");
+      $("#category-grid").innerHTML = CATEGORIAS.map(tarjetaCategoria).join("");
       const heroPrecio = document.querySelector("[data-hero-price]");
       if (heroPrecio && PRODUCTOS[0]) heroPrecio.textContent = money(PRODUCTOS[0].precio);
       // Limpiar del carrito ids que ya no existen en el catálogo online

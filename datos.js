@@ -98,7 +98,9 @@ const CATEGORIAS = [
   { nombre:"Rostro",        detalle:"Chronos · cuidado facial antiedad", img:"https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=80" },
   { nombre:"Cuerpo",        detalle:"Tododia & Ekos · hidratación diaria", img:"https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=900&q=80" },
   { nombre:"Cabello",       detalle:"Lumina · reconstrucción y brillo", img:"https://images.unsplash.com/photo-1522337094846-8a818192de1f?auto=format&fit=crop&w=900&q=80" },
-  { nombre:"Perfumes",      detalle:"Humor, Ekos & Essence", img:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=80" },
+  { nombre:"Perfumes",      detalle:"Humor, Ekos & Essence", img:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=80",
+    imgFemenino:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80",
+    imgMasculino:"https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=700&q=80" },
   { nombre:"Maquillaje",    detalle:"Una · color que cuida", img:"https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=80" },
   { nombre:"Kits & Regalos",detalle:"Cajas listas para sorprender", img:"https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=900&q=80" },
 ];

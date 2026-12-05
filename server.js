@@ -105,7 +105,7 @@ function registrarIntento(ip){
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".jpeg":"image/jpeg", ".jpg":"image/jpeg", ".png":"image/png", ".svg":"image/svg+xml", ".webp":"image/webp", ".ico":"image/x-icon" };
 function json(res, code, obj){
   const body = JSON.stringify(obj);
-  res.writeHead(code, { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "X-MI-Version": "7" });
+  res.writeHead(code, { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "X-MI-Version": "8" });
   res.end(body);
 }
 function leerBody(req, limite = 12 * 1024 * 1024){
@@ -159,7 +159,7 @@ async function api(req, res, url){
   const dbActual = leerDB();
 
   // Públicos
-  if (url.pathname === "/api/diag" && metodo === "GET") return json(res, 200, { ok: true, version: 7, db: process.env.DATABASE_URL ? "postgres" : "sqlite" });
+  if (url.pathname === "/api/diag" && metodo === "GET") return json(res, 200, { ok: true, version: 8, db: process.env.DATABASE_URL ? "postgres" : "sqlite" });
   if (url.pathname === "/api/config" && metodo === "GET") return json(res, 200, dbActual.config);
   if (url.pathname === "/api/productos" && metodo === "GET") return json(res, 200, dbActual.productos);
   if (url.pathname === "/api/pedidos" && metodo === "POST") {
