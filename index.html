@@ -22,6 +22,8 @@
     <span class="logo-text"><strong>Mujer Integral</strong><small>Bienestar · Belleza · Natura</small></span>
   </a>
   <nav class="nav" aria-label="Principal">
+    <a href="#tienda" onclick="irAudiencia('Mujeres')">Mujeres</a>
+    <a href="#tienda" onclick="irAudiencia('Hombres')">Hombres</a>
     <a href="#tienda">Tienda</a>
     <a href="#categorias">Categorías</a>
     <a href="#nosotros">Nosotros</a>
@@ -90,6 +92,7 @@
 
     <div class="toolbar">
       <label class="search">🔍 <input id="search" type="search" placeholder="Buscar: crema, perfume, Chronos…"></label>
+      <div class="chips" id="audience-chips" role="tablist" aria-label="Filtrar por público"></div>
       <div class="chips" id="category-chips" role="tablist" aria-label="Filtrar por categoría"></div>
       <label class="sort">Ordenar
         <select id="sort">

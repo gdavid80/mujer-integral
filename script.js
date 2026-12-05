@@ -4,6 +4,7 @@
 const money = n => CONFIG.moneda + new Intl.NumberFormat("es-AR", { maximumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
 const $ = s => document.querySelector(s);
 let categoriaActiva = "Todos";
+let audienciaActiva = "Todos";
 let soloFavoritos = false;
 let carrito = JSON.parse(localStorage.getItem("mi_carrito") || "{}");       // {id: cantidad}
 let favoritos = new Set(JSON.parse(localStorage.getItem("mi_favoritos") || "[]"));
@@ -25,9 +26,24 @@ const todasCats = ["Todos", ...CATEGORIAS.map(c => c.nombre)];
 $("#category-chips").innerHTML = todasCats.map(c =>
   `<button class="chip${c==="Todos"?" active":""}" data-cat="${c}" onclick="setCategoria('${c}')">${c}</button>`).join("");
 
+const todasAudiencias = ["Todos", "Mujeres", "Hombres", "Unisex"];
+$("#audience-chips").innerHTML = todasAudiencias.map(a =>
+  `<button class="chip${a==="Todos"?" active":""}" data-aud="${a}" onclick="setAudiencia('${a}')">${a}</button>`).join("");
+
+function setAudiencia(a){
+  audienciaActiva = a;
+  document.querySelectorAll("[data-aud]").forEach(ch => ch.classList.toggle("active", ch.dataset.aud === a));
+  renderProductos();
+}
+function irAudiencia(a){
+  setAudiencia(a);
+  document.getElementById("tienda").scrollIntoView({behavior:"smooth"});
+}
+window.setAudiencia = setAudiencia; window.irAudiencia = irAudiencia;
+
 function setCategoria(c){
   categoriaActiva = c; soloFavoritos = false; updateFavBtn();
-  document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("active", ch.dataset.cat === c));
+  document.querySelectorAll("[data-cat]").forEach(ch => ch.classList.toggle("active", ch.dataset.cat === c));
   renderProductos();
 }
 function scrollToShop(c){ setCategoria(c); document.getElementById("tienda").scrollIntoView({behavior:"smooth"}); }
@@ -41,15 +57,16 @@ function renderProductos(){
   const sort = $("#sort").value;
   let lista = PRODUCTOS.filter(p =>
     (categoriaActiva==="Todos" || p.categoria===categoriaActiva) &&
+    (audienciaActiva==="Todos" || (p.audiencia || "Mujeres")===audienciaActiva) &&
     (!soloFavoritos || favoritos.has(p.id)) &&
-    (!q || (p.nombre+" "+p.linea+" "+p.categoria).toLowerCase().includes(q))
+    (!q || (p.nombre+" "+p.linea+" "+p.categoria+" "+(p.audiencia||"")).toLowerCase().includes(q))
   );
   if (sort==="price-asc") lista.sort((a,b)=>a.precio-b.precio);
   if (sort==="price-desc") lista.sort((a,b)=>b.precio-a.precio);
   if (sort==="name") lista.sort((a,b)=>a.nombre.localeCompare(b.nombre));
   if (sort==="rating") lista.sort((a,b)=>b.rating-a.rating);
 
-  $("#results-note").textContent = lista.length ? `${lista.length} producto${lista.length>1?"s":""}${soloFavoritos?" en favoritos":""}${categoriaActiva!=="Todos"?" · "+categoriaActiva:""}` : "";
+  $("#results-note").textContent = lista.length ? `${lista.length} producto${lista.length>1?"s":""}${soloFavoritos?" en favoritos":""}${audienciaActiva!=="Todos"?" · Para "+audienciaActiva.toLowerCase():""}${categoriaActiva!=="Todos"?" · "+categoriaActiva:""}` : "";
   $("#empty-state").hidden = lista.length > 0;
 
   $("#product-grid").innerHTML = lista.map(p => {
@@ -61,7 +78,7 @@ function renderProductos(){
         <button class="p-fav${favoritos.has(p.id)?" on":""}" onclick="toggleFav(${p.id},event)" aria-label="Agregar a favoritos">${favoritos.has(p.id)?"♥":"♡"}</button>
       </div>
       <div class="p-body">
-        <span class="p-cat">${p.linea} · ${p.categoria}</span>
+        <span class="p-cat">${p.linea} · ${p.categoria} · ${p.audiencia || "Mujeres"}</span>
         <h3 class="p-name">${p.nombre}</h3>
         ${estrellas(p.rating, p.reviews)}
         <p class="p-desc">${p.desc}</p>
@@ -156,7 +173,7 @@ function abrirDetalle(id){
   productoModal = prod(id); cantidadModal = 1;
   const p = productoModal;
   $("#modal-img").src = p.img; $("#modal-img").alt = p.nombre;
-  $("#modal-category").textContent = `${p.linea} · ${p.categoria}`;
+  $("#modal-category").textContent = `${p.linea} · ${p.categoria} · Para ${p.audiencia || "Mujeres"}`;
   $("#modal-name").textContent = p.nombre;
   $("#modal-stars").innerHTML = estrellas(p.rating, p.reviews) + `<span style="color:var(--muted)"> reseñas</span>`;
   $("#modal-price").textContent = money(p.precio);
@@ -290,6 +307,7 @@ $("#newsletter-form").addEventListener("submit", e => {
     if (prodRes.ok) {
       const prods = await prodRes.json();
       if (Array.isArray(prods) && prods.length) PRODUCTOS = prods;
+      PRODUCTOS.forEach(p => { if (!p.audiencia) p.audiencia = "Mujeres"; });
       // Reconstruir las tarjetas de categorías con los conteos reales de la DB
       $("#category-grid").innerHTML = CATEGORIAS.map(c => {
         const n = PRODUCTOS.filter(p => p.categoria === c.nombre).length;

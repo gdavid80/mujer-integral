@@ -112,12 +112,12 @@ function renderProductosAdmin(){
   const cat = $("#admin-cat-filter").value;
   const lista = productos.filter(p =>
     (cat === "Todos" || p.categoria === cat) &&
-    (!q || (p.nombre + " " + (p.linea || "") + " " + p.categoria).toLowerCase().includes(q)));
+    (!q || (p.nombre + " " + (p.linea || "") + " " + p.categoria + " " + (p.audiencia || "")).toLowerCase().includes(q)));
   $("#admin-count").textContent = `(${lista.length})`;
   $("#admin-productos").innerHTML = lista.length ? lista.map(p => `
     <div class="admin-item">
       <img src="${esc(p.img || "")}" alt="" onerror="this.style.visibility='hidden'">
-      <div class="ai-info"><strong>${esc(p.nombre)}</strong><small>${esc(p.linea || "")} · ${esc(p.categoria)}${p.badge ? " · 🏷 " + esc(p.badge) : ""}</small></div>
+      <div class="ai-info"><strong>${esc(p.nombre)}</strong><small>${esc(p.linea || "")} · ${esc(p.categoria)} · ${esc(p.audiencia || "Mujeres")}${p.badge ? " · 🏷 " + esc(p.badge) : ""}</small></div>
       <label class="ai-price">$ <input type="number" min="0" step="any" value="${p.precio}" onchange="cambiarPrecio(${p.id}, this.value)" aria-label="Precio de ${esc(p.nombre)}"></label>
       <div class="ai-actions">
         <button class="mini-btn" onclick="editarProducto(${p.id})">✏️ Editar</button>
@@ -168,7 +168,7 @@ function resetFormulario(){
   $("#form-title").textContent = "＋ Nuevo producto";
   $("#btn-eliminar-form").hidden = true;
   $("#f-preview").src = "https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=400&q=80";
-  $("#f-rating").value = 4.8; $("#f-reviews").value = 0;
+  $("#f-rating").value = 4.8; $("#f-reviews").value = 0; $("#f-audiencia").value = "Mujeres";
   delete $("#f-img-url").dataset.data;
 }
 function cancelarEdicion(){ resetFormulario(); document.querySelector(".editor").scrollIntoView({ behavior:"smooth" }); }
@@ -180,7 +180,7 @@ function editarProducto(id){
   const p = productos.find(x => x.id === id); if (!p) return;
   editandoId = id;
   $("#f-id").value = p.id; $("#f-nombre").value = p.nombre || "";
-  $("#f-categoria").value = p.categoria || "Cuerpo"; $("#f-linea").value = p.linea || "";
+  $("#f-categoria").value = p.categoria || "Cuerpo"; $("#f-audiencia").value = p.audiencia || "Mujeres"; $("#f-linea").value = p.linea || "";
   $("#f-precio").value = p.precio ?? ""; $("#f-precioantes").value = p.precioAntes || "";
   $("#f-badge").value = p.badge || ""; $("#f-rating").value = p.rating ?? "";
   $("#f-reviews").value = p.reviews ?? ""; $("#f-desc").value = p.desc || "";
@@ -213,6 +213,7 @@ $("#producto-form").addEventListener("submit", async e => {
   const datosProd = {
     nombre: $("#f-nombre").value.trim(),
     categoria: $("#f-categoria").value,
+    audiencia: $("#f-audiencia").value,
     linea: $("#f-linea").value.trim() || "Natura",
     precio: parseFloat($("#f-precio").value) || 0,
     precioAntes: parseFloat($("#f-precioantes").value) || undefined,
