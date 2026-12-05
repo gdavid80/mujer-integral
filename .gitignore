@@ -4,3 +4,9 @@
 *.db-wal
 *.db-shm
 node_modules/
+# Credenciales locales de Neon (.env) tampoco se suben jamás
+.env
+.env.*
+!.env.example
+.neon/
+.neon
