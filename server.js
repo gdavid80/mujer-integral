@@ -65,16 +65,17 @@ async function inicializarStore(){
   if (!cache.config) setKV("config", semilla.config || {});
   if (!cache.productos) setKV("productos", semilla.productos || []);
   if (!cache.pedidos) setKV("pedidos", semilla.pedidos || []);
-  if (!cache.admin) setKV("admin", semilla.admin || crearAdmin("mujer1234"));
+  if (!cache.admin) setKV("admin", semilla.admin || crearAdmin(process.env.ADMIN_PASSWORD || "mujer1234"));
 }
 
 /* ---------- Contraseña y sesiones ---------- */
-// Si el hosting define ADMIN_PASSWORD, esa clave manda (ideal para producción).
-const ADMIN_ENV = process.env.ADMIN_PASSWORD || "";
+// La clave guardada en la base de datos es la que manda (se puede cambiar
+// desde el panel). ADMIN_PASSWORD solo se usa para crear la clave inicial
+// si la base está recién creada.
 function claveValida(password){
   if (!password || typeof password !== "string") return false;
   const { admin } = leerDB();
-  const ref = ADMIN_ENV ? crearAdmin(ADMIN_ENV) : admin;
+  const ref = admin;
   if (!ref || !ref.salt || !ref.hash) return false;
   const intento = crypto.scryptSync(password, ref.salt, 64);
   return crypto.timingSafeEqual(intento, Buffer.from(ref.hash, "hex"));
@@ -240,7 +241,6 @@ async function api(req, res, url){
       setKV("pedidos", leerDB().pedidos.filter(x => x.id !== +mPedido[1])); return json(res, 200, { ok: true });
     }
     if (url.pathname === "/api/admin/password" && metodo === "POST") {
-      if (ADMIN_ENV) return json(res, 400, { error: "La clave la define ADMIN_PASSWORD en el servidor" });
       if (!claveValida(body.actual)) return json(res, 401, { error: "La clave actual no coincide" });
       const nueva = String(body.nueva || "");
       if (nueva.length < 6) return json(res, 400, { error: "La nueva clave necesita al menos 6 caracteres" });
