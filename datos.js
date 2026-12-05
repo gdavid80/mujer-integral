@@ -6,8 +6,9 @@ const CONFIG = {
   // Formato para wa.me: código de país (54) + 9 (móvil) + área (381) + número (2120282)
   whatsapp: "5493812120282",
   moneda: "$ ",                       // Pesos argentinos
-  envioGratisDesde: 80000,            // 👉 Monto para envío gratis
-  costoEnvio: 5000,                   // 👉 Costo de envío si no llegas al monto
+  envioModo: "coordinar",             // 📞 "coordinar" (a coordinar por WhatsApp) o "fijo" (costo + gratis desde monto)
+  envioGratisDesde: 80000,            // 👉 Monto para envío gratis (solo modo fijo)
+  costoEnvio: 5000,                   // 👉 Costo de envío (solo modo fijo)
   nombreTienda: "Mujer Integral",
 };
 

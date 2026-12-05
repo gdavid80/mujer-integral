@@ -308,7 +308,7 @@ function renderPedidos(){
         </select>
       </div>
       <ul>${(p.items||[]).map(i => `<li>• ${i.cantidad}× ${esc(i.nombre)} — ${moneyA(i.precio*i.cantidad)}</li>`).join("")}</ul>
-      <p class="pedido-meta">🚚 Envío: ${moneyA(p.envio)} · 💳 ${esc(p.pago||"-")} · <span class="p-total">Total ${moneyA(p.total)}</span></p>
+      <p class="pedido-meta">🚚 Envío: ${p.envioModo === "coordinar" ? "A coordinar 📞" : (p.envio === 0 ? "¡Gratis!" : moneyA(p.envio))} · 💳 ${esc(p.pago||"-")} · <span class="p-total">Total ${moneyA(p.total)}</span></p>
       <p class="pedido-meta">📍 ${esc(p.direccion||"")} · ${esc(p.ciudad||"")} · 📱 ${esc(p.telefono||"")}${p.nota ? "<br>📝 " + esc(p.nota) : ""}</p>
       <div class="pedido-actions">
         <a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${telWa(p.telefono)}?text=${encodeURIComponent("Hola " + (p.nombre||"") + " 🌸 Soy de Mujer Integral y te escribo por tu pedido #" + String(p.id).slice(-6) + ".")}">💬 WhatsApp a la clienta</a>
@@ -341,12 +341,20 @@ $("#btn-borrar-pedidos2").addEventListener("click", async () => {
 });
 
 /* ---------- Ajustes ---------- */
+function toggleEnvioInputs(){
+  const coordinar = $("#a-envio-modo").value === "coordinar";
+  $("#a-envio-costo").disabled = coordinar;
+  $("#a-envio-gratis").disabled = coordinar;
+}
+$("#a-envio-modo").addEventListener("change", toggleEnvioInputs);
 function llenarAjustes(){
   $("#a-nombre").value = config.nombreTienda || "";
   $("#a-whatsapp").value = config.whatsapp || "";
   $("#a-moneda").value = config.moneda || "";
   $("#a-envio-costo").value = config.costoEnvio ?? "";
   $("#a-envio-gratis").value = config.envioGratisDesde ?? "";
+  $("#a-envio-modo").value = config.envioModo === "fijo" ? "fijo" : "coordinar";
+  toggleEnvioInputs();
   const prev = $("#logo-preview");
   if (config.logo) { prev.src = config.logo; $("#logo-origen").textContent = "Logo guardado en la base de datos (este)."; }
   else { prev.src = "logo.jpeg"; $("#logo-origen").textContent = "Logo actual: el archivo de la carpeta del servidor. Si subís uno nuevo, se guarda en la base de datos."; }
@@ -357,6 +365,7 @@ $("#ajustes-form").addEventListener("submit", async e => {
     nombreTienda: $("#a-nombre").value.trim() || config.nombreTienda,
     whatsapp: $("#a-whatsapp").value.replace(/\D/g, "") || config.whatsapp,
     moneda: $("#a-moneda").value.trim() || "$ ",
+    envioModo: $("#a-envio-modo").value,
     costoEnvio: parseFloat($("#a-envio-costo").value) || 0,
     envioGratisDesde: parseFloat($("#a-envio-gratis").value) || 0,
     logo: config.logo || "",

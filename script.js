@@ -129,7 +129,7 @@ window.agregarAlCarrito = agregarAlCarrito; window.cambiarCant = cambiarCant; wi
 function totales(){
   let subtotal=0, cant=0;
   for (const [id,q] of Object.entries(carrito)){ subtotal += prod(+id).precio*q; cant += q; }
-  const envio = subtotal===0 ? 0 : (subtotal >= CONFIG.envioGratisDesde ? 0 : CONFIG.costoEnvio);
+  const envio = subtotal===0 || CONFIG.envioModo === "coordinar" ? 0 : (subtotal >= CONFIG.envioGratisDesde ? 0 : CONFIG.costoEnvio);
   return { subtotal, cant, envio, total: subtotal + envio };
 }
 function renderCarrito(){
@@ -154,7 +154,7 @@ function renderCarrito(){
   }).join("");
 
   $("#subtotal").textContent = money(subtotal);
-  $("#shipping-label").textContent = subtotal===0 ? "—" : (envio===0 ? "¡GRATIS! 🎉" : money(envio));
+  $("#shipping-label").textContent = subtotal===0 ? "—" : (CONFIG.envioModo === "coordinar" ? "A coordinar 📞" : (envio===0 ? "¡GRATIS! 🎉" : money(envio)));
   $("#total").textContent = money(total);
   $("#free-ship-msg").textContent = subtotal>0 && envio>0
     ? `Te faltan ${money(CONFIG.envioGratisDesde - subtotal)} para el envío gratis 🚚` : "";
@@ -211,7 +211,7 @@ $("#checkout-form").addEventListener("submit", async e => {
 ${lineas}
 
 💰 Subtotal: ${money(subtotal)}
-🚚 Envío: ${envio===0 ? "GRATIS" : money(envio)}
+🚚 Envío: ${CONFIG.envioModo === "coordinar" ? "A coordinar 📞" : (envio===0 ? "GRATIS" : money(envio))}
 *TOTAL: ${money(total)}*
 
 👤 Nombre: ${f.get("nombre")}
@@ -271,7 +271,13 @@ function cargarLogoPropio(){
 cargarLogoPropio();
 
 /* ============ VARIOS ============ */
-document.querySelectorAll("[data-free-shipping]").forEach(el => el.textContent = money(CONFIG.envioGratisDesde));
+function actualizarPromo(){
+  const p = document.getElementById("promo-bar"); if (!p) return;
+  p.innerHTML = CONFIG.envioModo === "coordinar"
+    ? "📞 Envío <strong>a coordinar</strong> con tu asesora por WhatsApp &nbsp;·&nbsp; Asesoría de belleza gratis"
+    : `✨ Envío gratis en compras desde <span data-free-shipping>${money(CONFIG.envioGratisDesde)}</span> &nbsp;·&nbsp; Asesoría de belleza gratis por WhatsApp`;
+}
+actualizarPromo();
 document.querySelector("[data-hero-price]").textContent = money(PRODUCTOS[0].precio);
 $("#year").textContent = new Date().getFullYear();
 const waMsg = encodeURIComponent(`Hola ${CONFIG.nombreTienda} 🌸 Quiero información sobre productos Natura.`);
@@ -295,7 +301,7 @@ $("#newsletter-form").addEventListener("submit", e => {
     if (cfgRes.ok) {
       const cfg = await cfgRes.json();
       Object.assign(CONFIG, cfg);
-      document.querySelectorAll("[data-free-shipping]").forEach(el => el.textContent = money(CONFIG.envioGratisDesde));
+      actualizarPromo();
       const waMsg2 = encodeURIComponent(`Hola ${CONFIG.nombreTienda} 🌸 Quiero información sobre productos Natura.`);
       document.querySelectorAll(".wa-link").forEach(a => a.href = `https://wa.me/${CONFIG.whatsapp}?text=${waMsg2}`);
       if (cfg.logo) document.querySelectorAll(".logo").forEach(l => {

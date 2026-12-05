@@ -105,7 +105,7 @@ function registrarIntento(ip){
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".jpeg":"image/jpeg", ".jpg":"image/jpeg", ".png":"image/png", ".svg":"image/svg+xml", ".webp":"image/webp", ".ico":"image/x-icon" };
 function json(res, code, obj){
   const body = JSON.stringify(obj);
-  res.writeHead(code, { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "X-MI-Version": "6" });
+  res.writeHead(code, { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "X-MI-Version": "7" });
   res.end(body);
 }
 function leerBody(req, limite = 12 * 1024 * 1024){
@@ -125,6 +125,7 @@ function sanitizarConfig(c = {}){
     nombreTienda: txt(c.nombreTienda, 80) || actual.nombreTienda || "Mujer Integral",
     whatsapp: txt(c.whatsapp, 20).replace(/\D/g, "") || actual.whatsapp || "",
     moneda: txt(c.moneda, 10) || actual.moneda || "$ ",
+    envioModo: (c.envioModo === "fijo" || c.envioModo === "coordinar") ? c.envioModo : (actual.envioModo === "fijo" ? "fijo" : "coordinar"),
     envioGratisDesde: num(c.envioGratisDesde, actual.envioGratisDesde || 0),
     costoEnvio: num(c.costoEnvio, actual.costoEnvio || 0),
     logo: typeof c.logo === "string" && (c.logo.startsWith("data:image/") || c.logo === "") ? c.logo.slice(0, 2000000) : (actual.logo || ""),
@@ -158,7 +159,7 @@ async function api(req, res, url){
   const dbActual = leerDB();
 
   // Públicos
-  if (url.pathname === "/api/diag" && metodo === "GET") return json(res, 200, { ok: true, version: 6, db: process.env.DATABASE_URL ? "postgres" : "sqlite" });
+  if (url.pathname === "/api/diag" && metodo === "GET") return json(res, 200, { ok: true, version: 7, db: process.env.DATABASE_URL ? "postgres" : "sqlite" });
   if (url.pathname === "/api/config" && metodo === "GET") return json(res, 200, dbActual.config);
   if (url.pathname === "/api/productos" && metodo === "GET") return json(res, 200, dbActual.productos);
   if (url.pathname === "/api/pedidos" && metodo === "POST") {
@@ -177,12 +178,13 @@ async function api(req, res, url){
     }
     if (!items.length) return json(res, 400, { error: "Productos no válidos" });
     const cfg = dbActual.config;
-    const envio = subtotal >= (cfg.envioGratisDesde || Infinity) ? 0 : num(cfg.costoEnvio);
+    const envioModo = cfg.envioModo === "fijo" ? "fijo" : "coordinar";
+    const envio = envioModo === "coordinar" ? 0 : (subtotal >= (cfg.envioGratisDesde || Infinity) ? 0 : num(cfg.costoEnvio));
     const pedido = {
       id: Date.now() + Math.floor(Math.random() * 999), fecha: new Date().toISOString(), estado: "Nuevo",
       nombre: txt(body.nombre, 120), telefono: txt(body.telefono, 30), direccion: txt(body.direccion, 250),
       ciudad: txt(body.ciudad, 100), pago: txt(body.pago, 60), nota: txt(body.nota, 400),
-      items, subtotal, envio, total: subtotal + envio,
+      items, subtotal, envio, envioModo, total: subtotal + envio,
     };
     if (!pedido.nombre || !pedido.telefono) return json(res, 400, { error: "Faltan datos de la clienta" });
     const pedidos = dbActual.pedidos; pedidos.unshift(pedido); setKV("pedidos", pedidos);
