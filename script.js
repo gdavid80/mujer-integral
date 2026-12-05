@@ -242,7 +242,9 @@ function cargarLogoPropio(){
     img.onload = () => document.querySelectorAll(".logo").forEach(l => {
       l.classList.add("has-logo");
       const im = l.querySelector(".logo-img");
-      if (im) im.src = formatos[i];
+      // En el pie (fondo oscuro) se usa la versión con fondo claro para que se lea;
+      // en el menú superior va la versión transparente (color del menú).
+      if (im) im.src = l.closest(".footer") ? "logo.jpeg" : formatos[i];
     });
     img.onerror = () => { i++; probar(); };
     img.src = formatos[i];
