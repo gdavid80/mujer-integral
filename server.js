@@ -1,15 +1,15 @@
 /* ============================================================
    MUJER INTEGRAL — Servidor de la tienda online
    - Sirve la tienda (index.html) y el panel (admin.html)
-   - Base de datos SQLite en el servidor (archivo mujer-integral.db)
+   - Base de datos: Neon/PostgreSQL si existe DATABASE_URL (producción,
+     persistente y gratis); si no, SQLite local (archivo mujer-integral.db).
    - Cuenta del panel con contraseña real (hash scrypt + sesión)
-   Sin dependencias: solo Node.js >= 22.
+   Requiere Node.js >= 22.
    ============================================================ */
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { DatabaseSync } = require("node:sqlite");
 
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || "0.0.0.0";
@@ -17,29 +17,56 @@ const ROOT = __dirname;
 const DB_PATH = path.join(ROOT, "mujer-integral.db");
 const SEMILLA = path.join(ROOT, "data.json"); // catálogo inicial (solo si la DB está vacía)
 
-/* ---------- Base de datos (SQLite) ---------- */
-const db = new DatabaseSync(DB_PATH);
-db.exec(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)`);
-const getKV = k => { const r = db.prepare("SELECT v FROM kv WHERE k=?").get(k); return r ? JSON.parse(r.v) : null; };
-const setKV = (k, v) => db.prepare("INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(k, JSON.stringify(v));
+/* ---------- Base de datos (memoria + persistencia) ---------- */
+let cache = {};          // { config, productos, pedidos, admin }
+let db = null;           // SQLite (solo modo local)
+let pool = null;         // Postgres/Neon (producción)
+let colaEscritura = Promise.resolve();
 
-function estadoInicial(){
-  const config = getKV("config"), productos = getKV("productos"), admin = getKV("admin");
-  if (config && productos && admin) return;
-  let semilla = { config: {}, productos: [], pedidos: [], admin: null };
-  try { if (fs.existsSync(SEMILLA)) semilla = JSON.parse(fs.readFileSync(SEMILLA, "utf8")); } catch(e) {}
-  if (!config) setKV("config", semilla.config || {});
-  if (!productos) setKV("productos", semilla.productos || []);
-  if (!getKV("pedidos")) setKV("pedidos", semilla.pedidos || []);
-  if (!admin) setKV("admin", semilla.admin || crearAdmin("mujer1234"));
-}
 function crearAdmin(password){
   const salt = crypto.randomBytes(16).toString("hex");
   return { salt, hash: crypto.scryptSync(password, salt, 64).toString("hex") };
 }
-estadoInicial();
+function persistir(k, v){
+  const texto = JSON.stringify(v);
+  if (pool) {
+    colaEscritura = colaEscritura
+      .then(() => pool.query("INSERT INTO kv(k,v) VALUES($1,$2) ON CONFLICT(k) DO UPDATE SET v=excluded.v", [k, texto]))
+      .catch(e => console.error("Error guardando en Postgres:", e.message));
+  } else if (db) {
+    db.prepare("INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(k, texto);
+  }
+}
+const getKV = k => (k in cache ? cache[k] : null);
+function setKV(k, v){ cache[k] = v; persistir(k, v); }
+const leerDB = () => ({ config: cache.config || {}, productos: cache.productos || [], pedidos: cache.pedidos || [], admin: cache.admin || null });
 
-const leerDB = () => ({ config: getKV("config") || {}, productos: getKV("productos") || [], pedidos: getKV("pedidos") || [], admin: getKV("admin") });
+async function inicializarStore(){
+  if (process.env.DATABASE_URL) {
+    const { Pool } = require("pg");
+    pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.PGSSLMODE === "disable" ? false : { rejectUnauthorized: false },
+    });
+    await pool.query("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+    const res = await pool.query("SELECT k, v FROM kv");
+    for (const fila of res.rows) cache[fila.k] = JSON.parse(fila.v);
+    console.log("🗄️ Base Postgres (Neon) conectada");
+  } else {
+    const { DatabaseSync } = require("node:sqlite");
+    db = new DatabaseSync(DB_PATH);
+    db.exec("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+    for (const fila of db.prepare("SELECT k, v FROM kv").all()) cache[fila.k] = JSON.parse(fila.v);
+    console.log("🗄️ Base SQLite local:", DB_PATH);
+  }
+  // Semilla inicial solo si la base está vacía
+  let semilla = { config: {}, productos: [], pedidos: [], admin: null };
+  try { if (fs.existsSync(SEMILLA)) semilla = JSON.parse(fs.readFileSync(SEMILLA, "utf8")); } catch(e) {}
+  if (!cache.config) setKV("config", semilla.config || {});
+  if (!cache.productos) setKV("productos", semilla.productos || []);
+  if (!cache.pedidos) setKV("pedidos", semilla.pedidos || []);
+  if (!cache.admin) setKV("admin", semilla.admin || crearAdmin("mujer1234"));
+}
 
 /* ---------- Contraseña y sesiones ---------- */
 // Si el hosting define ADMIN_PASSWORD, esa clave manda (ideal para producción).
@@ -249,9 +276,11 @@ const servidor = http.createServer(async (req, res) => {
     if (!res.headersSent) json(res, 500, { error: "Error interno del servidor" });
   }
 });
-servidor.listen(PORT, HOST, () => {
-  console.log(`🌸 Mujer Integral online en http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}`);
-  console.log(`   Tienda:  http://localhost:${PORT}/`);
-  console.log(`   Panel:   http://localhost:${PORT}/admin.html`);
-  console.log(`   Base de datos SQLite: ${DB_PATH}`);
-});
+inicializarStore()
+  .then(() => servidor.listen(PORT, HOST, () => {
+    console.log(`🌸 Mujer Integral online en http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}`);
+    console.log(`   Tienda:  http://localhost:${PORT}/`);
+    console.log(`   Panel:   http://localhost:${PORT}/admin.html`);
+    console.log(`   Base:    ${process.env.DATABASE_URL ? "Postgres/Neon (permanente)" : "SQLite local " + DB_PATH}`);
+  }))
+  .catch(e => { console.error("No se pudo abrir la base de datos:", e); process.exit(1); });
