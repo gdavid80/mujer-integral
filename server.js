@@ -105,7 +105,7 @@ function registrarIntento(ip){
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".jpeg":"image/jpeg", ".jpg":"image/jpeg", ".png":"image/png", ".svg":"image/svg+xml", ".webp":"image/webp", ".ico":"image/x-icon" };
 function json(res, code, obj){
   const body = JSON.stringify(obj);
-  res.writeHead(code, { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store" });
+  res.writeHead(code, { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "X-MI-Version": "3" });
   res.end(body);
 }
 function leerBody(req, limite = 12 * 1024 * 1024){
